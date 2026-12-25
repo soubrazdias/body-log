@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Body Log</title>
+<meta name="claude:search" content="Ferramenta de registro de avaliações corporais: cadastro de clientes, bioimpedância, dobras cutâneas, perímetros e anamnese. A pessoa lança as medidas, vê a classificação e a evolução em gráfico e envia a ficha por WhatsApp ou imagem. Visual branco com ameixa e coral, menu lateral no computador e abas no celular. Parecida com apps de avaliação física para personal e nutricionista.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3d1040">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Body Log">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#190a1b);--ink:light-dark(#2a0f2d,#fbeee9);--soft:light-dark(#6d5570,#c6aec4);--line:light-dark(#e6dae6,#432547);--tint:light-dark(#ffeae1,#321536);--plum:#3d1040;--fill:light-dark(#3d1040,#c58acb);--coral:#ff5f3f;--link:light-dark(#b8301a,#ff9a80);--fat:#ffc145;--mus:#ff5f3f;--off:light-dark(#dccbdc,#5a3a5e);--rest:light-dark(#cfa9d3,#8a5a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Familjen Grotesk",Figtree,sans-serif;line-height:1.08;margin:0;font-weight:600;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:24px}h3{font-size:18px}p{margin:0}a{color:var(--link)}
+button,.btn{font:600 16px Figtree,system-ui,sans-serif;min-height:46px;padding:10px 18px;border:0;border-radius:12px;background:var(--tint);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.go{background:var(--coral);color:#2a0f2d}.txt{background:none;color:var(--link);padding-inline:8px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input,select,textarea{font:16px Figtree,system-ui,sans-serif;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}label{display:grid;gap:5px;font-weight:600;font-size:14.5px;align-content:start}label small,.hint{font-weight:400;color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#side{position:fixed;inset:0 auto 0 0;width:228px;background:var(--plum);color:#fff;padding:26px 14px;display:flex;flex-direction:column;gap:6px;z-index:5}
+#side b{font:700 25px "Familjen Grotesk",sans-serif;padding:0 12px 20px;display:flex;gap:10px;align-items:center}
+#side a{color:#f4dcee;text-decoration:none;font-weight:600;padding:12px;border-radius:10px;display:flex;gap:12px;align-items:center;min-height:48px}
+#side a[aria-current]{background:#5c2360;color:#fff}#side svg{width:22px;height:22px;flex:none}
+#side a.new{background:var(--coral);color:#2a0f2d;margin-bottom:12px}
+#side p{margin-top:auto;font-size:13.5px;color:#dcbcd8;padding:0 12px}
+main{margin-left:228px;min-height:100vh}
+.head{padding:36px clamp(18px,4vw,52px) 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+.head>div:first-child{flex:1 1 280px}.head p{color:var(--soft);margin-top:8px;max-width:62ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.sec{padding:0 clamp(18px,4vw,52px) 38px;max-width:1240px}.sec>h2{margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:13px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.row i{width:44px;height:44px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font:700 15px Figtree,sans-serif;color:var(--ink)}
+.row b{display:block;overflow-wrap:anywhere}.row span{color:var(--soft);font-size:14.5px}.row em{font:600 18px "Familjen Grotesk",sans-serif;text-align:right}.row em small{display:block;font:400 13px Figtree,sans-serif;color:var(--soft)}
+a.row:hover b{color:var(--link)}
+.hero{background:var(--plum);color:#fff;display:grid;grid-template-columns:minmax(230px,.9fr) minmax(0,1.1fr);gap:20px 40px;padding:28px clamp(18px,4vw,52px);align-items:center;margin-bottom:34px}
+.hero svg{width:100%;max-width:410px;display:block;margin:auto}.hero svg text{font:600 13px Figtree,sans-serif;fill:#fff}.hero svg .v{font:600 25px "Familjen Grotesk",sans-serif}
+.big{font-size:clamp(50px,8vw,84px);letter-spacing:-.02em}.big small{font-size:.4em}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:18px 22px;margin:22px 0 0}.kv dt{font-size:14px;color:#e3c6df}.kv dd{margin:0;font:600 23px "Familjen Grotesk",sans-serif}.kv dd small{font:400 13.5px Figtree,sans-serif;display:block;color:#e3c6df}
+.scale{padding:15px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr);gap:6px 28px;align-items:center}
+.scale .num{font-size:27px}.scale span{color:var(--soft);font-size:14.5px}.scale strong{font-weight:700}
+.bar{position:relative;display:flex;gap:3px;height:12px;margin:14px 0 4px}.bar i{height:100%;background:var(--line);border-radius:3px}.bar i.on{background:var(--coral)}.bar u{position:absolute;top:-7px;width:4px;height:26px;margin-left:-2px;border-radius:2px;background:var(--ink);outline:2px solid var(--bg)}
+.cuts{position:relative;height:18px;font-size:13px;color:var(--soft)}.cuts span{position:absolute;transform:translateX(-50%);font-size:13px}
+.pick{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 12px}.pick button{flex:none;min-height:44px;padding:8px 14px}.pick [aria-pressed=true]{background:var(--fill);color:var(--bg)}
+#chart{width:100%;height:270px;display:block}#chart text{font:13px Figtree,sans-serif;fill:var(--soft)}#chart .v{font-weight:700;fill:var(--ink)}
+table{border-collapse:collapse;width:100%}th,td{padding:11px 8px 11px 0;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{font-size:14px;color:var(--soft);font-weight:600}
+fieldset{border:0;padding:0;margin:0 0 30px}legend{font:600 21px "Familjen Grotesk",sans-serif;padding:0;margin-bottom:12px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{display:block}.seg input{position:absolute;opacity:0;width:1px;min-height:0}.seg span{display:grid;place-items:center;min-height:48px;padding:0 18px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;cursor:pointer}.seg :checked+span{background:var(--fill);color:var(--bg);border-color:var(--fill)}.seg :focus-visible+span{outline:3px solid var(--coral);outline-offset:2px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:38px;align-items:start}.live{position:sticky;top:20px;background:var(--plum);color:#fff;padding:20px;border-radius:16px}.live dl{display:grid;grid-template-columns:1fr auto;gap:9px;margin:14px 0 0}.live dt{color:#e3c6df}.live dd{margin:0;font-weight:700;text-align:right}
+.err{color:var(--link);font-weight:600}.wide{grid-column:1/-1}.note{background:var(--tint);padding:14px 16px;border-radius:12px;font-size:15px;max-width:76ch}
+.empty{background:var(--plum);color:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(200px,.8fr);gap:30px;padding:clamp(30px,6vw,72px) clamp(18px,4vw,52px);align-items:center;min-height:min(100vh,640px)}.empty p{margin:16px 0 26px;font-size:18px;max-width:46ch;color:#f4dcee}.empty svg{width:100%;max-height:430px}.empty svg text{font:600 13px Figtree,sans-serif;fill:#fff}.empty svg .v{font:600 25px "Familjen Grotesk",sans-serif}.empty .btn:not(.go),.empty button:not(.go){background:#5c2360;color:#fff}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px 8px 18px;display:flex;gap:12px;align-items:center;z-index:20;width:max-content;max-width:calc(100vw - 32px)}#toast button{background:none;color:inherit;text-decoration:underline;padding:6px 8px}#toast span{padding-block:8px}
+dialog{border:0;border-radius:18px;padding:26px;max-width:420px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1a061cb8}dialog p{margin:10px 0 20px}
+#status{background:var(--tint);padding:10px clamp(18px,4vw,52px);font-size:14.5px}
+.esc details{max-width:520px;margin-top:10px}.esc summary{cursor:pointer;font-weight:600;color:var(--link);padding:11px 0}.esc tr.on td{font-weight:700;background:var(--tint)}.esc td:first-child{padding-left:8px}.esc svg{width:100%;max-width:760px;display:block;margin-bottom:10px}
+dl.an{display:grid;gap:12px;margin:0}dl.an dt{font-weight:600}dl.an dd{margin:2px 0 0;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.logo{max-width:120px;max-height:56px;display:block}
+@media(max-width:860px){
+#side{inset:auto 0 0 0;width:auto;flex-direction:row;justify-content:space-around;padding:7px 8px calc(7px + env(safe-area-inset-bottom));gap:2px}#side b,#side p{display:none}
+#side a{flex:1;flex-direction:column;gap:2px;font-size:13px;padding:5px 2px;text-align:center;justify-content:center}#side a.new{margin:0;order:0}
+main{margin:0;padding:env(safe-area-inset-top) 0 calc(100px + env(safe-area-inset-bottom))}.head{padding-top:24px}
+.cols,.form{grid-template-columns:minmax(0,1fr)}.live{position:static;order:-1}.form .live{order:0}}
+@media(max-width:620px){.hero,.empty{grid-template-columns:minmax(0,1fr)}.empty svg{max-height:300px}.empty{min-height:calc(100vh - 100px);align-content:center}.scale{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .full{grid-column:1/-1}}
+@media print{#side,.acts,#toast,#status,.noprint{display:none!important}main{margin:0;padding:0}.hero{-webkit-print-color-adjust:exact;print-color-adjust:exact;grid-template-columns:.8fr 1.2fr}.bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{padding-top:0}.scale{padding:8px 0;break-inside:avoid}.sec{padding-bottom:18px}}
+</style>
+<nav id="side" aria-label="Principal"></nav>
+<main><div id="status" role="status" hidden></div><div id="app"><div class="head"><div><h1>Body Log</h1><p>Abrindo seus registros…</p></div></div></div></main>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><h2 id="dt"></h2><p id="dp"></p><div class="acts"><button class="go" id="dy"></button><button id="dn">Cancelar</button></div></dialog>
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=i=>document.getElementById(i),app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(typeof v==='number')return Number.isFinite(v)?v:null;v=String(v??'').trim().replace(/\s/g,'');if(!v)return null;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=Number(v);return Number.isFinite(n)?n:NaN};
+const f=(n,d=1)=>n==null||Number.isNaN(n)?'–':n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const sg=(n,d=1)=>{const r=Number(n.toFixed(d));return (r>0?'+':r<0?'−':'')+f(Math.abs(r),d)};
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date;return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const dt=s=>s?s.split('-').reverse().join('/'):'–',dts=s=>s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(2,4);
+const days=(a,b)=>Math.round((Date.UTC(...b.split('-').map((x,i)=>i==1?x-1:+x))-Date.UTC(...a.split('-').map((x,i)=>i==1?x-1:+x)))/864e5);
+const age=(n,r)=>{if(!n)return null;const[a,b,c]=n.split('-').map(Number),[x,y,z]=r.split('-').map(Number);return x-a-(y<b||(y==b&&z<c)?1:0)};
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>(x%36).toString(36)).join('')+Date.now().toString(36);
+const ini=n=>n.trim().split(/\s+/).filter((x,i,a)=>i==0||i==a.length-1).map(x=>x[0]).join('').toUpperCase();
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+/* ---------- referências ---------- */
+/* Tanita: visceral 1-12 saudável, 13-59 excesso; água F 45-60%, M 50-65%; gordura com a última faixa até 99 anos. IMC a partir de 60 anos: 22 a 27 (Ministério da Saúde/Sisvan). */
+/* Gordura: Gallagher et al., Am J Clin Nutr 2000 (tabela 20–79 anos). Músculo e visceral: manuais Omron. IMC: OMS, adultos. */
+const REF={gord:{F:[[20,39,21,33,39],[40,59,23,34,40],[60,79,24,36,42]],M:[[20,39,8,20,25],[40,59,11,22,28],[60,79,13,25,30]]},
+musc:{F:[[18,39,24.3,30.4,35.4],[40,59,24.1,30.2,35.2],[60,80,23.9,30,35]],M:[[18,39,33.3,39.4,44.1],[40,59,33.1,39.2,43.9],[60,80,32.9,39,43.7]]}};
+const NM=['Abaixo','Normal','Acima','Alto'],NI=['Abaixo do peso','Normal','Sobrepeso','Obesidade'];
+const BAL={tanita:'Tanita',omron:'Omron',outra:'Outra'},balDe=a=>BAL[a.balanca]?a.balanca:BAL[S.cfg.balanca]?S.cfg.balanca:'tanita';
+function cls(k,v,sx,id,bal){ if(v==null||id==null||id<18)return null;let c,lab=NM,dom;
+ if(k=='imc'&&id>=60){c=[22,27];lab=['Baixo peso','Adequado','Sobrepeso'];dom=[14,42]}
+ else if(k=='agua'){if(bal!='tanita'||!sx)return null;c=sx=='F'?[45,60]:[50,65];lab=['Abaixo','Normal','Acima'];dom=[30,75];const x=Number(v.toFixed(1)),i=x<c[0]?0:x>c[1]?2:1;return{c,lab,dom,i,nome:lab[i]}}
+ else if(k=='visc'&&bal=='tanita'){c=[13];lab=['Saudável','Excesso'];dom=[1,30]}
+ else if(k=='imc'){c=[18.5,25,30];lab=NI;dom=[14,42]}
+ else if(k=='visc'){c=[10,15];lab=['Normal','Acima','Alto'];dom=[1,30]}
+ else{const r=REF[k]?.[sx]?.find(r=>id>=r[0]&&(id<=r[1]||(k=='gord'&&bal=='tanita'&&r[1]==79&&id<=99)));if(!r)return null;c=r.slice(2);dom=k=='gord'?[3,52]:[15,55]}
+ const x=Number(v.toFixed(1)),i=c.filter(t=>x>=t).length;return{c,lab,dom,i,nome:lab[i]}}
+const MET=[['peso','Peso','kg',1],['imc','IMC','kg/m²',1],['gord','Gordura','%',1],['musc','Músculo esquelético','%',1],['mgord','Massa gorda','kg',1],['mmagra','Massa magra','kg',1],['mm','Massa muscular','kg',1],['mmp','Massa muscular relativa','%',1],['visc','Gordura visceral','nível',0],['tmb','Metabolismo basal','kcal',0],['idc','Idade corporal','anos',0],['agua','Água corporal','%',1],['osso','Massa óssea','kg',1]];
+const PER=[['torax','Tórax'],['cintura','Cintura'],['abdomen','Abdômen'],['quadril','Quadril'],['bracod','Braço direito'],['bracoe','Braço esquerdo'],['coxad','Coxa direita'],['coxae','Coxa esquerda'],['pantd','Panturrilha direita'],['pante','Panturrilha esquerda']];
+const TIPO={bio:'Bioimpedância',dobras:'Dobras cutâneas',medidas:'Fita métrica'};
+const DOB={peitoral:'Peitoral',axilar:'Axilar média',triceps:'Tríceps',subesc:'Subescapular',abdominal:'Abdominal',supra:'Suprailíaca',coxa:'Coxa'};
+const SITES=(p,sx)=>p=='7'?Object.keys(DOB):sx=='F'?['triceps','supra','coxa']:['peitoral','abdominal','coxa'];
+function dobras(a,sx,id){const s=SITES(a.prot,sx).map(k=>num(a['d_'+k]));if(s.some(x=>x==null||Number.isNaN(x))||id==null)return null;const S=s.reduce((x,y)=>x+y,0);
+ const D=a.prot=='7'?(sx=='F'?1.097-.00046971*S+.00000056*S*S-.00012828*id:1.112-.00043499*S+.00000055*S*S-.00028826*id):(sx=='F'?1.0994921-.0009929*S+.0000023*S*S-.0001392*id:1.10938-.0008267*S+.0000016*S*S-.0002574*id);
+ return{S,g:495/D-450}}
+function calc(a,c){const id=age(c.nasc,a.data),o={id,bal:balDe(a)};for(const[k]of MET)o[k]=num(a[k]);
+ if(a.tipo=='dobras'){const d=dobras(a,c.sexo,id);o.gord=d?d.g:null;o.soma=d?.S??null;o.musc=null}
+ const h=num(a.altura)||num(c.altura);o.imc=o.peso&&h?o.peso/(h/100)**2:null;
+ o.mgord=o.peso!=null&&o.gord!=null?o.peso*o.gord/100:null;o.mmagra=o.mgord!=null?o.peso-o.mgord:null;
+ o.mmp=o.mm&&o.peso?o.mm/o.peso*100:null;
+ const ci=num(a.p_cintura),q=num(a.p_quadril);o.rcq=ci&&q?ci/q:null;o.rce=ci&&h?ci/h:null;return o}
+
+/* ---------- armazenamento ---------- */
+const S={clientes:new Map,avals:new Map,cfg:{},ready:false,mode:null,dl:null};
+let put,del,putCfg;const KEY='bodylog:v1';
+const DEFQ=['Qual é o seu principal objetivo?','Pratica atividade física? Qual e quantas vezes por semana?','Tem alguma doença diagnosticada?','Usa algum medicamento contínuo?','Já fez cirurgia? Qual?','Tem dor, lesão ou limitação de movimento?','Tem alergia ou intolerância alimentar?','Usa marca-passo ou outro implante eletrônico?','Como é seu sono? Quantas horas por noite?','Fuma ou consome bebida alcoólica?'];
+const perg=()=>S.cfg.perguntas?.length?S.cfg.perguntas:DEFQ;
+function status(t){$('status').hidden=!t;$('status').textContent=t||''}
+function useLocal(msg){S.mode='local';let bad=false;
+ try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k of['clientes','avals'])for(const x of d[k]||[])S[k].set(x.id,x);S.cfg=d.cfg||{}}catch{bad=true}
+ const save=()=>{localStorage.setItem(KEY,JSON.stringify({clientes:[...S.clientes.values()],avals:[...S.avals.values()],cfg:S.cfg}))};
+ const tx=fn=>async(...a)=>{const c=new Map(S.clientes),v=new Map(S.avals),g=S.cfg;fn(...a);try{save()}catch(e){S.clientes=c;S.avals=v;S.cfg=g;throw e}};
+ put=tx((k,o)=>S[k].set(o.id,o));del=tx((k,i)=>S[k].delete(i));putCfg=tx(o=>S.cfg=o);
+ try{navigator.storage?.persist?.()}catch{}
+ addEventListener('storage',e=>{if(e.key==KEY&&e.newValue){const d=JSON.parse(e.newValue);S.clientes=new Map(d.clientes.map(x=>[x.id,x]));S.avals=new Map(d.avals.map(x=>[x.id,x]));S.cfg=d.cfg||{};refresh()}});
+ S.ready=true;status(bad?'Não consegui ler os dados deste navegador. Verifique se a navegação privada está ligada.':msg);refresh()}
+async function boot(){
+ if(!window.claude?.use)return useLocal('');
+ const slow=setTimeout(()=>status('Está demorando para carregar seus registros. Continuo tentando.'),10000);
+ const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);claude.use('downloads').then(d=>{S.dl=d;if(S.ready)refresh()});
+ const id=await user?.id?.();
+ if(!db||!id){clearTimeout(slow);return useLocal('A sincronização não está disponível aqui: os dados ficam só neste navegador. Faça backup em Ajustes.')}
+ S.mode='nuvem';const base='data/users/'+id,col=k=>db.collection(base+'/lists/'+k),got=new Set;
+ put=(k,o)=>col(k).doc(o.id).set(o);del=(k,i)=>col(k).doc(i).delete();putCfg=o=>db.doc(base+'/config').set(o);
+ const need=['clientes','avals','cfg'],fail=()=>{clearTimeout(slow);status('A conexão com seus registros caiu. Recarregue a página antes de salvar algo novo.')};
+ const seen=(k,s)=>{if(!s.metadata.fromCache)got.add(k);if(need.every(x=>got.has(x))){clearTimeout(slow);if(!S.ready)status('');S.ready=true}if(S.ready)refresh()};
+ for(const k of['clientes','avals'])col(k).onSnapshot(s=>{S[k]=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));seen(k,s)},fail);
+ db.doc(base+'/config').onSnapshot(s=>{S.cfg=s.exists?{...s.data()}:{};seen('cfg',s)},fail)}
+const attempt=async(fn,ok)=>{try{await fn();if(ok)toast(ok);return true}catch(e){toast(e?.code=='quota_exceeded'||e?.name=='QuotaExceededError'?'O espaço acabou. Exporte um backup e apague registros antigos.':'Não foi possível salvar. Verifique a conexão e tente de novo.');return false}};
+
+/* ---------- dados derivados ---------- */
+const avs=c=>[...S.avals.values()].filter(a=>a.cliente==c).sort((a,b)=>a.data.localeCompare(b.data)||(a.criado||0)-(b.criado||0));
+const cls3=()=>[...S.clientes.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+let tt;function toast(t,undo){const e=$('toast');e.innerHTML='<span></span>';e.firstChild.textContent=t;if(undo){const b=document.createElement('button');b.textContent='Desfazer';b.onclick=()=>{e.hidden=true;undo()};e.append(b)}e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,undo?8000:4000)}
+const ask=(t,p,y)=>new Promise(r=>{$('dt').textContent=t;$('dp').textContent=p;$('dy').textContent=y;const d=$('dlg');d.returnValue='';$('dy').onclick=()=>d.close('s');$('dn').onclick=()=>d.close('');d.onclose=()=>r(d.returnValue=='s');d.showModal()});
+
+/* ---------- figura: camadas proporcionais à área ---------- */
+const FIG={head:[60,25,17],lines:[['M60 40V58',16],['M32 72C27 95 23 118 21 148',15],['M88 72C93 95 97 118 99 148',15],['M49 160C47 200 46 240 46 284',21],['M71 160C73 200 74 240 74 284',21]],torso:'M36 56Q60 48 84 56Q96 60 92 78Q82 100 80 120Q82 140 84 164Q60 174 36 164Q38 140 40 120Q38 100 28 78Q24 60 36 56Z'};
+let rows;function areaCut(p){ if(!rows){rows=[];const c=document.createElement('canvas');c.width=120;c.height=300;const x=c.getContext('2d',{willReadFrequently:true});x.lineCap='round';x.beginPath();x.arc(...FIG.head,0,7);x.fill();x.fill(new Path2D(FIG.torso));for(const[d,w]of FIG.lines){x.lineWidth=w;x.stroke(new Path2D(d))}
+ const q=x.getImageData(0,0,120,300).data;let t=0;for(let y=0;y<300;y++){for(let i=0;i<120;i++)if(q[(y*120+i)*4+3]>127)t++;rows.push(t)}}
+ const T=rows[299];return rows.findIndex(r=>r>=T*p)}
+let mk=0;function figure(g,m,tot){if(g!=null&&m!=null&&100-g-m<=0)m=null;const id='m'+ ++mk,parts=[];
+ if(g==null)parts.push([1,'#cfa9d3','','']);
+ else if(m==null)parts.push([1-g/100,'#ff5f3f','Massa magra',f(100-g)+'%'],[g/100,'#ffc145','Gordura',f(g)+'%']);
+ else parts.push([(100-g-m)/100,'#cfa9d3',tot?'Ossos':'Água, ossos, órgãos',f(100-g-m)+'%'],[m/100,'#ff5f3f',tot?'Massa muscular':'Músculo',f(m)+'%'],[g/100,'#ffc145','Gordura',f(g)+'%']);
+ let acc=0,y=0,out='',lab='',last=-99;parts.forEach(([p,c,n,v],i)=>{acc+=p;const e=i==parts.length-1?300:areaCut(Math.min(acc,.999));out+=`<rect x="0" y="${y}" width="120" height="${Math.max(0,e-y)}" fill="${c}"/>`;if(n){let ly=Math.max((y+e)/2,last+52,22);ly=Math.min(ly,284);last=ly;lab+=`<path d="M112 ${(y+e)/2}L134 ${ly}H146" stroke="#fff" fill="none" opacity=".7"/><text class="v" x="152" y="${ly+3}">${v}</text><text x="152" y="${ly+20}">${n}</text>`}y=e});
+ return`<svg viewBox="0 0 285 306" role="img" aria-label="${parts.filter(p=>p[2]).map(p=>p[2]+' '+p[3]).join(', ')||'Figura humana'}"><mask id="${id}"><g fill="#fff" stroke-linecap="round"><circle cx="60" cy="25" r="17"/><path d="${FIG.torso}"/>${FIG.lines.map(([d,w])=>`<path d="${d}" stroke="#fff" stroke-width="${w}" fill="none"/>`).join('')}</g></mask><g mask="url(#${id})">${out}</g>${lab}</svg>`}
+
+/* ---------- escala de 9 corpos ----------
+ Usa a gordura corporal (tabela por sexo e idade) ou, sem ela, o IMC.
+ Abaixo: 1 degrau. Normal: dividido em 2 partes iguais. Acima: em 3 partes iguais.
+ Alto: 3 degraus de 1,75 ponto, o último sem limite (no IMC, são os graus I, II e III da OMS). */
+const corpo=(w,on,co,sx)=>{const g=sx=='F'?-1:1,W=15+w*8+g,s=27+w*2.6+g*3,q=21+w*7-g*2,col=on?'#ff5f3f':co.off,P=(d,k)=>`<path d="${d}" stroke="${col}" stroke-width="${k}" fill="none" stroke-linecap="round"/>`;
+ return`<circle cx="0" cy="25" r="${16+w}" fill="${col}"/>${P('M0 40V60',15+w*3)}${P(`M${-s} 70Q${-s-7-w*3} 108 ${-s-9-w*4} 148`,12+w*4)}${P(`M${s} 70Q${s+7+w*3} 108 ${s+9+w*4} 148`,12+w*4)}${P(`M${-11-w*2.6} 166L${-12-w*2} 284`,19+w*6)}${P(`M${11+w*2.6} 166L${12+w*2} 284`,19+w*6)}<path d="M${-s-4} 62Q0 48 ${s+4} 62C${s+4} 84 ${W+2} 96 ${W+1} 120C${W+2} 140 ${q} 148 ${q} 170Q0 182 ${-q} 170C${-q} 148 ${-W-2} 140 ${-W-1} 120C${-W-2} 96 ${-s-4} 84 ${-s-4} 62Z" fill="${col}"/>`};
+const GRUPO=[0,1,1,2,2,2,3,3,3];
+function degrau(k,v,sx,id,bal){const z=cls(k,v,sx,id,bal);if(!z||z.c.length<3)return null;const[a,b,c]=z.c,t=k=='gord'?['Abaixo','Normal','Acima','Alto']:['Abaixo','Normal','Sobrepeso','Obesidade'],r=x=>Math.round(x*10)/10;
+ const e=[z.dom[0],a,r((a+b)/2),b,r(b+(c-b)/3),r(b+(c-b)*2/3),c,...(k=='gord'?[r(c+1.75),r(c+3.5),c+18]:[c+5,c+10,c+15])],x=Number(v.toFixed(1));let i=0;while(i<8&&x>=e[i+1])i++;
+ const nome=i=>t[GRUPO[i]]+['',' 1',' 2',' 1',' 2',' 3',' 1',' 2',' 3'][i];return{i,e,t,nome,v,p:Math.max(.08,Math.min(.92,(x-e[i])/(e[i+1]-e[i])))}}
+const degDe=(a,c,k)=>{const o=calc(a,c);return degrau(k,o[k],c.sexo,o.id,o.bal)},chave=(a,c)=>degDe(a,c,'gord')?'gord':'imc';
+function escala(a,c,co){const k=chave(a,c),n=degDe(a,c,k);if(!n)return null;const f0=avs(c.id).find(x=>calc(x,c)[k]!=null),p=f0&&f0.id!=a.id&&f0.data<=a.data?degDe(f0,c,k):null,u=k=='gord'?'%':'',X=d=>9+38*(d.i+d.p),an=x=>x<85?'start':x>275?'end':'middle',ax=x=>x<85?Math.max(9,x-14):x>275?Math.min(351,x+14):x,F='font-family="Figtree,sans-serif"';
+ const g=[[0,1],[1,2],[3,3],[6,3]].map(([i,q],j)=>`<text x="${9+38*(i+q/2)}" y="115" text-anchor="middle" ${F} font-size="11.5" font-weight="${GRUPO[n.i]==j?700:500}" fill="${GRUPO[n.i]==j?co.ink:co.soft}">${n.t[j]}</text>`).join('');
+ return{k,n,p,svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 152" role="img" aria-label="Escala de 9 degraus de ${k=='gord'?'gordura corporal':'IMC'}. Agora: ${n.nome(n.i)}, ${f(n.v)}${u}.${p?` Na primeira avaliação: ${p.nome(p.i)}, ${f(p.v)}${u}.`:''}">${GRUPO.map((q,i)=>`<g transform="translate(${28+38*i} 0) scale(.235)">${corpo(i*3/8,i==n.i,co,c.sexo)}</g>${i?`<text x="${28+38*i}" y="84" text-anchor="middle" ${F} font-size="11" font-weight="${i==n.i?700:500}" fill="${i==n.i?co.ink:co.soft}">${n.nome(i).slice(-1)}</text>`:''}<rect x="${10+38*i}" y="92" width="36" height="5" rx="2" fill="${i==n.i?'#ff5f3f':co.off}"/>`).join('')}${g}${p?`<circle cx="${X(p)}" cy="94.5" r="4.5" fill="${co.bg}" stroke="${co.ink}" stroke-width="2"/><text x="${ax(X(p))}" y="149" text-anchor="${an(X(p))}" ${F} font-size="11" fill="${co.soft}">Início: ${p.nome(p.i)}, ${f(p.v)}${u}</text>`:''}<circle cx="${X(n)}" cy="94.5" r="6" fill="${co.ink}" stroke="${co.bg}" stroke-width="2"/><text x="${ax(X(n))}" y="134" text-anchor="${an(X(n))}" ${F} font-size="11.5" font-weight="700" fill="${co.ink}">Agora: ${n.nome(n.i)}, ${f(n.v)}${u}</text></svg>`}}
+const TELA={ink:'var(--ink)',soft:'var(--soft)',bg:'var(--bg)',off:'var(--off)'},PAPEL={ink:'#2a0f2d',soft:'#6d5570',bg:'#fff',off:'#dccbdc'};
+const secEsc=(a,c)=>{const e=escala(a,c,TELA);return e?`<div class="sec esc"><h2>Onde está agora</h2>${e.svg}<p class="hint">Faixas de ${e.k=='gord'?'gordura corporal para o sexo e a idade':'IMC para adultos'}. As figuras são ilustrativas e não retratam o corpo da pessoa.</p><details><summary>Ver o critério de cada degrau</summary><table><tbody>${GRUPO.map((_,i)=>`<tr${i==e.n.i?' class="on"':''}><td>${e.n.nome(i)}</td><td>${i==0?`abaixo de ${f(e.n.e[1])}${e.k=='gord'?'%':''}`:i==8?`${f(e.n.e[8])}${e.k=='gord'?'%':''} ou mais`:`${f(e.n.e[i])} a ${f(e.n.e[i+1]-.1)}${e.k=='gord'?'%':''}`}</td></tr>`).join('')}</tbody></table><p class="hint" style="margin-top:8px">${e.k=='gord'?'Os limites entre Abaixo, Normal, Acima e Alto vêm da tabela de Gallagher (2000). A divisão em degraus é deste app, para mostrar avanços menores.':'Limites da OMS para adultos até 59 anos. A divisão de Normal e Sobrepeso em degraus é deste app.'}</p></details></div>`:''};
+
+/* ---------- navegação ---------- */
+const IC={i:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',c:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 010 8M18 14c3 .6 4 3 4 6"/>',n:'<path d="M12 4v16M4 12h16"/>',a:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
+const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const route=()=>location.hash.slice(1)||'inicio';
+function nav(){const r=route(),on=k=>k=='clientes'?/^(clientes|c-|a-|editar|anam|novo-cli)/.test(r):r==k;
+ $('side').innerHTML=`<b>Body Log</b><a class="new" href="#nova">${ic('n')}Avaliar</a>`+[['inicio','i','Início'],['clientes','c','Clientes'],['ajustes','a','Ajustes']].map(([h,i,t])=>`<a href="#${h}" ${on(h)?'aria-current="page"':''}>${ic(i)}${t}</a>`).join('')+`<p>${S.mode=='nuvem'?'Registros sincronizados na sua conta':S.mode?'Registros guardados neste aparelho':''}</p>`}
+const head=(t,p,a='')=>`<div class="head"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div>${a?`<div class="acts">${a}</div>`:''}</div>`;
+
+/* ---------- telas ---------- */
+const V={};let metric='peso',busca='',grupo='',cmp={},draft=window.claude?.hot?.data?.draft||null;
+const cliRow=(c,right)=>`<a class="row" href="#c-${esc(c.id)}"><i>${esc(ini(c.nome))}</i><div><b>${esc(c.nome)}</b><span>${[c.grupo,c.nasc?age(c.nasc,today())+' anos':''].filter(Boolean).map(esc).join(', ')}</span></div><em>${right||''}</em></a>`;
+V.inicio=()=>{const cs=cls3();
+ if(!cs.length)return`<div class="empty"><div><h1>Registre a primeira avaliação</h1><p>Cadastre um cliente, ou você mesmo, digite o que a balança mostrou e receba a ficha pronta, com classificação e evolução.</p><div class="acts"><a class="btn go" href="#novo-cliente">Cadastrar cliente</a><button data-act="exemplo">Ver com um exemplo</button></div></div>${figure(24,72,true)}</div>`;
+ const t=today(),ret=S.cfg.retorno||30,mes=t.slice(5,7);const info=cs.map(c=>({c,l:avs(c.id).at(-1)}));
+ const at=info.filter(x=>!x.l||days(x.l.data,t)>=ret).sort((a,b)=>(a.l?.data||'').localeCompare(b.l?.data||''));
+ const an=cs.filter(c=>c.nasc?.slice(5,7)==mes).sort((a,b)=>a.nasc.slice(8).localeCompare(b.nasc.slice(8)));
+ const ul=[...S.avals.values()].filter(a=>S.clientes.has(a.cliente)).sort((a,b)=>b.data.localeCompare(a.data)||(b.criado||0)-(a.criado||0));
+ const nm=ul.filter(a=>a.data.slice(0,7)==t.slice(0,7)).length;
+ return head(S.cfg.nome?`Olá, ${esc(S.cfg.nome.split(' ')[0])}`:'Início',`${cs.length} ${cs.length==1?'cliente':'clientes'} e ${nm} ${nm==1?'avaliação':'avaliações'} neste mês.`,`<a class="btn go" href="#nova">Nova avaliação</a><a class="btn" href="#novo-cliente">Novo cliente</a>`)+
+ `<div class="sec cols"><section><h2>Últimas avaliações</h2>${ul.slice(0,6).map(a=>{const c=S.clientes.get(a.cliente),o=calc(a,c);return`<a class="row" href="#a-${esc(a.id)}"><i>${esc(ini(c.nome))}</i><div><b>${esc(c.nome)}</b><span>${dt(a.data)}, ${TIPO[a.tipo]||TIPO.bio}</span></div><em>${f(o.peso)} kg<small>${o.gord!=null?f(o.gord)+'% gordura':''}</small></em></a>`}).join('')||'<p class="hint">Nenhuma avaliação ainda.</p>'}</section>
+ <section><h2>Hora de reavaliar</h2>${at.slice(0,6).map(x=>cliRow(x.c,x.l?`${days(x.l.data,t)} dias<small>desde a última</small>`:'Sem avaliação')).join('')||`<p class="hint">Todos foram avaliados nos últimos ${ret} dias.</p>`}
+ <h2 style="margin:32px 0 14px">Aniversariantes do mês</h2>${an.map(c=>cliRow(c,c.nasc.slice(8)+'/'+mes)).join('')||'<p class="hint">Ninguém faz aniversário neste mês.</p>'}</section></div>`};
+V.clientes=()=>{const gs=[...new Set(cls3().map(c=>c.grupo).filter(Boolean))].sort();
+ return head('Clientes','',`<a class="btn go" href="#novo-cliente">Novo cliente</a>`)+`<div class="sec"><div class="grid" style="margin-bottom:14px"><label class="full">Buscar por nome<input id="busca" type="search" value="${esc(busca)}"></label><label class="full">Grupo<select id="fgrupo"><option value="">Todos</option>${gs.map(g=>`<option ${g==grupo?'selected':''}>${esc(g)}</option>`).join('')}</select></label></div><div id="lista"></div></div>`};
+function lista(){const e=$('lista');if(!e)return;const r=cls3().filter(c=>norm(c.nome).includes(norm(busca))&&(!grupo||c.grupo==grupo));e.innerHTML=r.map(c=>{const l=avs(c.id).at(-1);return cliRow(c,l?`${f(num(l.peso))} kg<small>${dt(l.data)}</small>`:'')}).join('')||`<p class="hint">${S.clientes.size?'Nenhum cliente com esse filtro.':'Nenhum cliente cadastrado ainda.'}</p>`}
+const heroOf=(c,a)=>{const o=calc(a,c);const dl=[['IMC',f(o.imc),cls('imc',o.imc,c.sexo,o.id,o.bal)?.nome],['Massa gorda',o.mgord!=null?f(o.mgord)+' kg':null],['Massa magra',o.mmagra!=null?f(o.mmagra)+' kg':null],['Visceral',o.visc!=null?f(o.visc,o.visc%1?1:0):null,cls('visc',o.visc,c.sexo,o.id,o.bal)?.nome],['Metabolismo',o.tmb!=null?f(o.tmb,0)+' kcal':null],['Idade corporal',o.idc!=null?f(o.idc,0)+' anos':null]].filter(x=>x[1]);
+ return`<div class="hero">${figure(o.gord,o.musc??o.mmp,o.musc==null)}<div><p>${dt(a.data)}</p><div class="num big">${f(o.peso)}<small> kg</small></div><dl class="kv">${dl.map(([k,v,x])=>`<div><dt>${k}</dt><dd>${v}${x?`<small>${x}</small>`:''}</dd></div>`).join('')}</dl></div></div>`};
+V.c=id=>{const c=S.clientes.get(id);if(!c)return nf();const as=avs(id),l=as.at(-1);
+ const h=head(esc(c.nome),[age(c.nasc,today())+' anos',f(num(c.altura),0)+' cm',c.grupo,c.objetivo].filter(Boolean).map(esc).join(', '),`<a class="btn go" href="#nova-${esc(id)}">Nova avaliação</a><a class="btn" href="#anamnese-${esc(id)}">Anamnese</a><a class="btn" href="#editar-c-${esc(id)}">Editar</a><button class="txt" data-act="delc" data-id="${esc(id)}">Excluir</button>`);
+ let b='';if(!l)b='<div class="sec"><p class="note">Este cliente ainda não tem avaliação. Toque em Nova avaliação para lançar a primeira.</p></div>';
+ else{const mm=MET.filter(([k])=>as.some(a=>calc(a,c)[k]!=null));if(!mm.some(m=>m[0]==metric))metric='peso';
+ b=heroOf(c,l)+secEsc(l,c)+`<div class="sec"><h2>Evolução</h2><div class="pick">${mm.map(([k,n])=>`<button data-act="met" data-k="${k}" aria-pressed="${k==metric}">${n}</button>`).join('')}</div><svg id="chart" role="img" aria-label="Gráfico de evolução"></svg></div>`;
+ if(as.length>1){const A=as.find(a=>a.id==cmp.a)||as[0],B=as.find(a=>a.id==cmp.b)||l,x=calc(A,c),y=calc(B,c),op=s=>as.map(a=>`<option value="${esc(a.id)}" ${a==s?'selected':''}>${dt(a.data)}</option>`).join('');
+ const rw=[...MET.map(([k,n,u,d])=>[n+' ('+u+')',x[k],y[k],d]),...PER.map(([k,n])=>[n+' (cm)',num(A['p_'+k]),num(B['p_'+k]),1])].filter(r=>r[1]!=null&&r[2]!=null);
+ b+=`<div class="sec"><h2>Comparar avaliações</h2><div class="grid" style="margin-bottom:8px"><label>De<select id="cmpa">${op(A)}</select></label><label>Até<select id="cmpb">${op(B)}</select></label></div><table><thead><tr><th>Medida</th><th>Antes</th><th>Depois</th><th>Variação</th></tr></thead><tbody>${rw.map(r=>`<tr><td>${r[0]}</td><td>${f(r[1],r[3])}</td><td>${f(r[2],r[3])}</td><td><b>${sg(r[2]-r[1],r[3])}</b></td></tr>`).join('')}</tbody></table></div>`}
+ b+=`<div class="sec"><h2>Histórico</h2>${as.slice().reverse().map(a=>{const o=calc(a,c);return`<a class="row" href="#a-${esc(a.id)}"><i>${a.data.slice(8)}/${a.data.slice(5,7)}</i><div><b>${dt(a.data)}</b><span>${TIPO[a.tipo]||TIPO.bio}</span></div><em>${f(o.peso)} kg<small>${o.gord!=null?f(o.gord)+'% gordura':''}</small></em></a>`}).join('')}</div>`}
+ if(c.obs)b+=`<div class="sec"><h2>Observações</h2><p style="white-space:pre-wrap">${esc(c.obs)}</p></div>`;return h+b};
+const scale=(k,n,u,v,d,c,o,prev)=>{const z=cls(k,v,c.sexo,o.id,o.bal);let r='<div></div>';if(z){const[lo,hi]=z.dom,p=t=>Math.max(0,Math.min(100,(t-lo)/(hi-lo)*100)),e=[lo,...z.c,hi];r=`<div aria-hidden="true"><div class="bar">${z.lab.map((_,i)=>`<i class="${i==z.i?'on':''}" style="flex:${e[i+1]-e[i]}"></i>`).join('')}<u style="left:${p(v)}%"></u></div><div class="cuts">${z.c.map(t=>`<span style="left:${p(t)}%">${f(t,t%1?1:0)}</span>`).join('')}</div></div>`}
+ return`<div class="scale"><div><span>${n}</span><div class="num">${f(v,d)} <small style="font-size:.6em">${u}</small></div><span>${z?`<strong>${z.nome}</strong>`:''}${prev!=null?`${z?', ':''}${sg(v-prev,d)} desde a anterior`:''}</span></div>${r}</div>`};
+V.a=id=>{const a=S.avals.get(id),c=a&&S.clientes.get(a.cliente);if(!c)return nf();const as=avs(c.id),i=as.findIndex(x=>x.id==id),o=calc(a,c),p=i>0?calc(as[i-1],c):{};
+ const pr=PER.filter(([k])=>num(a['p_'+k])!=null),db=a.tipo=='dobras'?SITES(a.prot,c.sexo):[],tel=String(c.fone||'').replace(/\D/g,'');
+ return`<div class="head">${S.cfg.logo?`<img class="logo" src="${esc(S.cfg.logo)}" alt="Logotipo">`:''}<div><h1>${esc(c.nome)}</h1><p>Avaliação de ${dt(a.data)}${S.cfg.nome?`, por ${esc(S.cfg.nome)}${S.cfg.registro?' ('+esc(S.cfg.registro)+')':''}`:''}</p></div><div class="acts"><a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${tel?(tel.length<=11?'55':'')+tel:''}?text=${encodeURIComponent(resumo(a,c))}">Enviar por WhatsApp</a>${S.mode=='local'&&!window.claude?.use||S.dl?`<button data-act="pdf" data-id="${esc(id)}">Ficha em PDF</button><button data-act="img" data-id="${esc(id)}">Ficha em imagem</button>`:''}${window.claude?.use?'':'<button data-act="print">Imprimir</button>'}<button data-act="copy" data-id="${esc(id)}">Copiar texto</button><a class="btn" href="#editar-a-${esc(id)}">Editar</a><button class="txt" data-act="dela" data-id="${esc(id)}">Excluir</button></div></div>`+heroOf(c,a)+secEsc(a,c)+
+ `<div class="sec"><h2>Resultados</h2>${MET.filter(([k])=>o[k]!=null).map(([k,n,u,d])=>scale(k,n,u,o[k],k=='visc'&&o[k]%1?1:d,c,o,p[k])).join('')}${o.id<18?'<p class="note" style="margin-top:16px">As classificações usadas aqui valem para adultos. Para menores de 18 anos, a ficha mostra só os valores.</p>':''}</div>
+ ${db.length?`<div class="sec"><h2>Dobras cutâneas</h2><table><tbody>${db.map(k=>`<tr><td>${DOB[k]}</td><td>${f(num(a['d_'+k]))} mm</td></tr>`).join('')}<tr><td><b>Soma</b></td><td><b>${f(o.soma)} mm</b></td></tr></tbody></table><p class="hint" style="margin-top:8px">Jackson e Pollock, ${a.prot} dobras, com a equação de Siri.</p></div>`:''}
+ ${pr.length?`<div class="sec"><h2>Perímetros</h2><table><tbody>${pr.map(([k,n])=>`<tr><td>${n}</td><td>${f(num(a['p_'+k]))} cm</td></tr>`).join('')}${o.rcq?`<tr><td>Relação cintura/quadril</td><td>${f(o.rcq,2)}</td></tr>`:''}${o.rce?`<tr><td>Relação cintura/altura</td><td>${f(o.rce,2)}</td></tr>`:''}</tbody></table></div>`:''}
+ ${a.obs?`<div class="sec"><h2>Observações</h2><p style="white-space:pre-wrap">${esc(a.obs)}</p></div>`:''}
+ <div class="sec"><p class="hint">Referências: IMC, ${o.id>=60?'Ministério da Saúde para pessoas a partir de 60 anos':'OMS para adultos'}; gordura, Gallagher e colaboradores (2000); ${o.bal=='tanita'?'gordura visceral e água, tabelas da Tanita':'músculo esquelético e gordura visceral, tabelas da Omron'}.${o.bal=='outra'?' Sua balança pode usar outra escala.':''} Os valores são estimativas e não substituem avaliação médica ou nutricional.</p><p class="noprint" style="margin-top:14px"><a href="#c-${esc(c.id)}">Ver evolução de ${esc(c.nome)}</a></p></div>`};
+const nf=()=>head('Registro não encontrado','Ele pode ter sido excluído.','<a class="btn go" href="#clientes">Ver clientes</a>');
+const fld=(id,l,v,o={})=>`<label class="${o.full?'full':''}">${l}<input id="${id}" name="${id}" value="${esc(typeof v=='number'?String(v).replace('.',','):v??'')}" type="${o.t||'text'}" ${o.t?'':'inputmode="'+(o.m||'decimal')+'"'} ${o.x||''} autocomplete="off">${o.h?`<small>${o.h}</small>`:''}</label>`;
+const back=h=>`<div class="wide acts"><button class="go" type="submit">Salvar</button><a class="btn" href="#${h}">Cancelar</a></div><p class="err" id="erro" role="alert"></p>`;
+function fc(c={}){return`<form id="fcli" data-id="${esc(c.id||'')}" class="sec" novalidate><fieldset><div class="grid">${fld('nome','Nome completo',c.nome,{full:1,m:'text'})}
+ <div class="full"><label style="margin-bottom:5px">Sexo biológico <small>usado nas fórmulas e tabelas</small></label><div class="seg">${[['F','Feminino'],['M','Masculino']].map(([v,t])=>`<label><input type="radio" name="sexo" id="sexo${v}" value="${v}" ${c.sexo==v?'checked':''}><span>${t}</span></label>`).join('')}</div></div>
+ ${fld('nasc','Data de nascimento',c.nasc,{t:'date',x:`max="${today()}"`})}${fld('altura','Altura (cm)',c.altura)}${fld('fone','WhatsApp',c.fone,{m:'tel',h:'Com DDD'})}${fld('grupo','Grupo',c.grupo,{m:'text',x:'list="gl"',h:'Ex.: turma, academia, família'})}${fld('objetivo','Objetivo',c.objetivo,{m:'text',full:1})}<datalist id="gl">${[...new Set(cls3().map(x=>x.grupo).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+ <label class="wide">Observações<textarea id="obs" name="obs">${esc(c.obs)}</textarea></label></div></fieldset>${back(c.id?'c-'+c.id:'clientes')}</form>`}
+V['novo-cliente']=()=>head('Novo cliente','')+fc();
+V['editar-c']=id=>S.clientes.has(id)?head('Editar cliente','')+fc(S.clientes.get(id)):nf();
+function fa(a,c){const n=(k,l,h)=>fld(k,l,a[k],{h});return`<form id="faval" data-id="${esc(a.id||'')}" data-c="${esc(c.id)}" class="sec form" novalidate><div>
+ <fieldset><legend>Como foi medido</legend><div class="seg">${Object.entries(TIPO).map(([v,t])=>`<label><input type="radio" name="tipo" id="tipo${v}" value="${v}" ${(a.tipo||'bio')==v?'checked':''}><span>${t}</span></label>`).join('')}</div></fieldset>
+ <fieldset><div class="grid">${fld('data','Data',a.data||today(),{t:'date',x:`max="${today()}"`})}${n('peso','Peso (kg)')}${fld('altura','Altura (cm)',a.altura??c.altura)}</div></fieldset>
+ <fieldset id="gbio"><legend id="lbio">O que a balança mostrou</legend><label id="lbal" style="max-width:320px;margin-bottom:12px">Balança usada<select id="balanca" name="balanca">${Object.entries(BAL).map(([k,l])=>`<option value="${k}" ${balDe(a)==k?'selected':''}>${l}</option>`).join('')}</select></label><p class="hint" id="hbio" style="margin-bottom:12px">Preencha só o que sua balança informa.</p><div class="grid">${n('gord','Gordura (%)')}${n('musc','Músculo esquelético (%)')}${n('mm','Massa muscular (kg)')}${n('visc','Gordura visceral (nível)')}${n('tmb','Metabolismo basal (kcal)')}${n('idc','Idade corporal ou metabólica')}${n('agua','Água corporal (%)')}${n('osso','Massa óssea (kg)')}</div><p class="note" id="nbio" style="margin-top:16px">Não faça bioimpedância em quem usa marca-passo ou outro implante eletrônico. Na gravidez, só com orientação médica.</p></fieldset>
+ <fieldset id="gdob"><legend>Dobras em milímetros</legend><label style="max-width:320px;margin-bottom:14px">Protocolo<select id="prot" name="prot"><option value="3" ${a.prot!='7'?'selected':''}>Jackson e Pollock, 3 dobras</option><option value="7" ${a.prot=='7'?'selected':''}>Jackson e Pollock, 7 dobras</option></select></label><div class="grid">${Object.entries(DOB).map(([k,l])=>`<div data-s="${k}">${fld('d_'+k,l,a['d_'+k])}</div>`).join('')}</div></fieldset>
+ <fieldset><legend>Perímetros em centímetros</legend><p class="hint" style="margin-bottom:12px">Opcional.</p><div class="grid">${PER.map(([k,l])=>fld('p_'+k,l,a['p_'+k])).join('')}</div></fieldset>
+ <fieldset><label>Observações<textarea id="obs" name="obs">${esc(a.obs)}</textarea></label></fieldset>${back(a.id?'a-'+a.id:'c-'+c.id)}</div><aside class="live"><h3>${esc(c.nome)}</h3><dl id="live"></dl></aside></form>`}
+V.nova=id=>{const c=S.clientes.get(id);if(c)return head('Nova avaliação','')+fa({},c);if(id)return nf();return head('Quem você vai avaliar?','','<a class="btn go" href="#novo-cliente">Novo cliente</a>')+`<div class="sec">${cls3().map(c=>cliRow(c).replace('#c-','#nova-')).join('')||'<p class="hint">Cadastre o primeiro cliente para começar.</p>'}</div>`};
+V['editar-a']=id=>{const a=S.avals.get(id),c=a&&S.clientes.get(a.cliente);return c?head('Editar avaliação','')+fa(a,c):nf()};
+V.anamnese=id=>{const c=S.clientes.get(id);if(!c)return nf();const an=c.anamnese||{},r=an.respostas||[],q=[...new Set([...perg(),...r.map(x=>x.q)])];
+ return head('Anamnese',`${esc(c.nome)}${an.data?`, atualizada em ${dt(an.data)}`:''}`)+`<form id="fanam" data-id="${esc(id)}" class="sec" style="max-width:820px" novalidate><fieldset style="display:grid;gap:18px">${q.map((x,i)=>`<label>${esc(x)}<textarea id="q${i}" data-q="${esc(x)}" name="q${i}" style="min-height:62px">${esc(r.find(y=>y.q==x)?.r)}</textarea></label>`).join('')}</fieldset>${back('c-'+id)}</form>`};
+V.ajustes=()=>{const g=S.cfg,ex=[...S.clientes.keys()].some(k=>k.startsWith('ex'));return head('Ajustes','')+`<form id="fcfg" class="sec" novalidate><fieldset><legend>Sobre você e sua balança</legend><div class="grid">${fld('cnome','Seu nome',g.nome,{m:'text',full:1})}${fld('creg','Registro profissional',g.registro,{m:'text',h:'Ex.: CREF ou CRN'})}<label>Balança principal<select id="cbal" name="cbal">${Object.entries(BAL).map(([k,l])=>`<option value="${k}" ${balDe({})==k?'selected':''}>${l}</option>`).join('')}</select></label>${fld('cret','Reavaliar a cada (dias)',g.retorno||30,{m:'numeric'})}<label class="full">Logotipo<input id="clogo" type="file" accept="image/png,image/jpeg,image/webp"></label></div>${g.logo?`<div style="margin-top:14px"><img class="logo" src="${esc(g.logo)}" alt="Logotipo atual"><button type="button" class="txt" data-act="dellogo">Remover logotipo</button></div>`:''}</fieldset>
+ <fieldset><legend>Perguntas da anamnese</legend><label>Uma por linha<textarea id="cperg" name="cperg" rows="10">${esc(perg().join('\n'))}</textarea></label></fieldset><div class="acts"><button class="go">Salvar ajustes</button></div><p class="err" id="erro" role="alert"></p></form>
+ <div class="sec"><h2>Seus dados</h2><p class="hint" style="margin-bottom:14px;max-width:70ch">${S.mode=='nuvem'?'Os registros ficam na sua conta e aparecem em todo aparelho onde você abrir esta página.':'Os registros ficam só neste aparelho. Se você limpar os dados do navegador, eles se perdem: exporte um backup de tempos em tempos.'} O backup leva seus registros entre o site e o app.</p><div class="acts">${window.claude?.use&&!S.dl?'<button data-act="cpbk">Copiar backup</button>':'<button data-act="bk">Exportar backup</button><button data-act="csv">Exportar planilha (CSV)</button>'}<label class="btn" style="display:inline-flex;font-size:16px;background:var(--tint)" tabindex="0">Importar backup<input id="imp" type="file" accept=".json,application/json" style="position:absolute;opacity:0;width:1px;min-height:0;padding:0"></label>${ex?'<button class="txt" data-act="rmex">Remover exemplo</button>':''}</div></div>`};
+
+/* ---------- renderização ---------- */
+const isForm=()=>/^(novo-cliente|editar-|nova-|anamnese-|ajustes)/.test(route());
+let shown=null;
+function render(){nav();if(!S.ready)return;const r=route();let h;const m=r.match(/^(editar-c|editar-a|anamnese|nova|c|a)-(.+)$/);
+ h=V[r]?V[r]():m?V[m[1]](m[2]):V.inicio();app.innerHTML=h;const nw=shown!=r;shown=r;
+ const fm=app.querySelector('form');if(fm&&draft?.r==r)for(const[k,v]of draft.v){const e=$(k);if(e){if(e.type=='radio')e.checked=v;else e.value=v}}
+ lista();live();chart();if(nw)scrollTo(0,0)}
+function refresh(){if(isForm()&&shown==route()&&app.querySelector('form')){nav();return}const a=document.activeElement?.id,p=a=='busca'?$('busca').selectionStart:null;render();if(a&&$(a)){$(a).focus({preventScroll:true});if(p!=null)$(a).setSelectionRange(p,p)}}
+addEventListener('hashchange',()=>{if(draft&&draft.r!=route())draft=null;render()});
+const vals=fm=>{const o={};for(const e of fm.elements)if(e.name&&(e.type!='radio'||e.checked))o[e.name]=e.value.trim();return o};
+function live(){const fm=$('faval');if(!fm)return;const c=S.clientes.get(fm.dataset.c),v=vals(fm),d=v.tipo=='dobras',md=v.tipo=='medidas';$('gbio').hidden=d;$('gdob').hidden=!d;for(const[k,b]of[['musc','tanita'],['mm','omron'],['agua','omron'],['osso','omron']])$(k).closest('label').hidden=(md||v.balanca==b)&&!v[k];for(const k of['visc','tmb','idc'])$(k).closest('label').hidden=md&&!v[k];$('lbal').hidden=$('nbio').hidden=md;$('lbio').textContent=md?'Gordura estimada pela fita':'O que a balança mostrou';$('hbio').textContent=md?'Informe o percentual calculado e preencha os perímetros abaixo.':'Preencha só o que sua balança informa.';const st=SITES(v.prot,c.sexo);fm.querySelectorAll('[data-s]').forEach(e=>e.hidden=!st.includes(e.dataset.s));
+ const o=calc({...v,data:v.data||today()},c),t=(k,x,u,dd=1)=>`<dt>${k}</dt><dd>${Number.isFinite(x)?f(x,dd)+u:'–'}</dd>`,z=cls('gord',Number.isFinite(o.gord)?o.gord:null,c.sexo,o.id,o.bal);
+ $('live').innerHTML=t('IMC',o.imc,'')+t('Gordura',o.gord,'%')+t('Massa gorda',o.mgord,' kg')+t('Massa magra',o.mmagra,' kg')+(d||!Number.isFinite(o.mmp)?'':t('Massa muscular',o.mmp,'%'))+(z?`<dt>Faixa de gordura</dt><dd>${z.nome}</dd>`:'')+(d?t('Soma das dobras',o.soma,' mm'):'')}
+let ro;function chart(){const s=$('chart');ro?.disconnect();if(!s)return;const c=S.clientes.get(route().slice(2)),M=MET.find(m=>m[0]==metric),pts=avs(c.id).map(a=>({d:a.data,v:calc(a,c)[metric]})).filter(p=>p.v!=null);
+ const draw=()=>{const W=s.clientWidth,H=270;if(!W)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);let lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v));const g=Math.max((hi-lo)*.35,hi*.01,.5);lo-=g;hi+=g;const t0=pts[0].d,T=days(t0,pts.at(-1).d)||1,one=pts.length==1,x=p=>one?W/2:34+(W-68)*days(t0,p.d)/T,y=v=>34+(H-74)*(hi-v)/(hi-lo);let lx=-99,ld=-99,o='';
+ for(const k of[0,.5,1])o+=`<line x1="0" x2="${W}" y1="${34+(H-74)*k}" y2="${34+(H-74)*k}" stroke="var(--line)"/>`;
+ o+=`<polyline points="${pts.map(p=>x(p)+','+y(p.v)).join(' ')}" fill="none" stroke="var(--coral)" stroke-width="3" stroke-linejoin="round"/>`;
+ pts.forEach((p,i)=>{const X=x(p),L=i==pts.length-1,far=L||x(pts.at(-1))-X>58;o+=`<circle cx="${X}" cy="${y(p.v)}" r="6" fill="var(--coral)" stroke="var(--bg)" stroke-width="2"><title>${dt(p.d)}: ${f(p.v,M[3])} ${M[2]}</title></circle>`;if(X-lx>50&&far){o+=`<text class="v" x="${X}" y="${y(p.v)-14}" text-anchor="middle">${f(p.v,M[3])}</text>`;lx=X}if(X-ld>66&&(L||x(pts.at(-1))-X>66)){o+=`<text x="${X}" y="${H-10}" text-anchor="middle">${dts(p.d)}</text>`;ld=X}});s.innerHTML=o};
+ ro=new ResizeObserver(draw);ro.observe(s)}
+
+/* ---------- ficha ---------- */
+function linhas(a,c){const o=calc(a,c);return MET.filter(([k])=>o[k]!=null).map(([k,n,u,d])=>({n,v:f(o[k],k=='visc'&&o[k]%1?1:d)+(u=='%'?'%':u=='nível'||u=='kg/m²'?'':' '+u),z:cls(k,o[k],c.sexo,o.id,o.bal)?.nome||''}))}
+function resumo(a,c){const as=avs(c.id),i=as.findIndex(x=>x.id==a.id),o=calc(a,c),p=i>0?calc(as[i-1],c):null;let t=`*Avaliação corporal*\n${c.nome}, ${dt(a.data)}\n\n`+linhas(a,c).map(l=>`${l.n}: *${l.v}*${l.z?' ('+l.z.toLowerCase()+')':''}`).join('\n');
+ if(p){const q=[['peso','peso','kg'],['gord','gordura','p.p.'],['mmagra','massa magra','kg']].filter(([k])=>o[k]!=null&&p[k]!=null).map(([k,n,u])=>`${n} ${sg(o[k]-p[k])} ${u}`);t+=`\n\nDesde ${dt(as[i-1].data)}: ${q.join(', ')}`}
+ const es=escala(a,c,PAPEL);if(es)t+=`\n\nEscala corporal: *${es.n.nome(es.n.i)}* (degrau ${es.n.i+1} de 9)${es.p&&es.p.i!=es.n.i?`, no início era ${es.p.nome(es.p.i)}`:''}`;
+ return t+(S.cfg.nome?`\n\n${S.cfg.nome}${S.cfg.registro?', '+S.cfg.registro:''}`:'')}
+async function ficha(a,c){try{await document.fonts?.ready}catch{}const W=1080,H=1528,k=document.createElement('canvas');k.width=W;k.height=H;const x=k.getContext('2d'),o=calc(a,c),T=(t,X,Y,s,co='#fff',w=600,al='left',mx)=>{x.font=`${w} ${s}px "Familjen Grotesk",Figtree,sans-serif`;x.fillStyle=co;x.textAlign=al;if(mx)while(x.measureText(t).width>mx&&s>20){s-=2;x.font=`${w} ${s}px "Familjen Grotesk",Figtree,sans-serif`}x.fillText(t,X,Y)};
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#3d1040';x.fillRect(0,0,W,760);T(c.nome,60,104,60,'#fff',700,'left',700);T('Avaliação de '+dt(a.data),60,152,30,'#f0d2ea',500);
+ if(S.cfg.logo){const im=new Image;im.src=S.cfg.logo;try{await im.decode();const r=Math.min(200/im.width,96/im.height);x.fillStyle='#fff';x.fillRect(1020-im.width*r-16,52,im.width*r+32,im.height*r+24);x.drawImage(im,1020-im.width*r,64,im.width*r,im.height*r)}catch{}}
+ const im=new Image;const sv=figure(o.gord,o.musc??o.mmp,o.musc==null).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1224" ').replace(/<text class="v"/g,'<text fill="#fff" font-weight="600" font-family="sans-serif" font-size="25"').replace(/<text x/g,'<text fill="#fff" font-family="sans-serif" font-size="12.5" x');im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);await im.decode();x.drawImage(im,60,196,502,539);
+ T(f(o.peso),640,400,150,'#fff',700,'left',330);T('kg',640,456,42,'#f0d2ea',500);T('IMC '+f(o.imc),640,560,46);const zi=cls('imc',o.imc,c.sexo,o.id,o.bal);if(zi)T(zi.nome,640,604,30,'#f0d2ea',500);
+ const L=linhas(a,c).filter(l=>!['Peso','IMC'].includes(l.n)).slice(0,10);L.forEach((l,i)=>{const X=i%2?570:60,Y=815+Math.floor(i/2)*82;T(l.n,X,Y,26,'#6d5570',500);T(l.v,X,Y+42,40,'#2a0f2d',700);if(l.z){const w=x.measureText(l.v).width;T(l.z,X+w+16,Y+42,25,'#b8301a',600)}});
+ const es=escala(a,c,PAPEL);if(es){const g=new Image;g.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(es.svg.replace('<svg ','<svg width="1440" height="608" '));await g.decode();const y=Math.min(1188,815+Math.ceil(L.length/2)*82+20);x.drawImage(g,220,y,720,304);T('Faixa de',60,y+196,25,'#6d5570',500);T(es.k=='gord'?'gordura':'IMC',60,y+226,25,'#6d5570',500)}
+ T(S.cfg.nome?S.cfg.nome+(S.cfg.registro?', '+S.cfg.registro:''):'Body Log',60,1510,26,'#2a0f2d',600,'left',560);T('Valores estimados',1020,1510,22,'#6d5570',500,'right');
+ return k}
+const blobOf=(k,t,q)=>new Promise((r,j)=>k.toBlob(b=>b?r(b):j(Error('img')),t,q));
+/* PDF de uma página A4 com a ficha, montado sem biblioteca */
+async function pdf(k){const j=new Uint8Array(await(await blobOf(k,'image/jpeg',.93)).arrayBuffer()),en=new TextEncoder,ps=[],of=[];let n=0;const w=s=>{const b=typeof s=='string'?en.encode(s):s;ps.push(b);n+=b.length},ob=(i,s)=>{of[i]=n;w(i+' 0 obj\n'+s)};
+ w('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');ob(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>\nendobj\n');
+ ob(4,`<</Type/XObject/Subtype/Image/Width ${k.width}/Height ${k.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);w(j);w('\nendstream\nendobj\n');const c='q 595 0 0 842 0 0 cm /I Do Q';ob(5,`<</Length ${c.length}>>\nstream\n${c}\nendstream\nendobj\n`);
+ const x=n;w('xref\n0 6\n0000000000 65535 f \n'+of.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(ps,{type:'application/pdf'})}
+async function save(name,blob,share){if(S.dl)return S.dl.save({filename:name,data:blob});const file=new File([blob],name,{type:blob.type});
+ if(share&&matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{return await navigator.share({files:[file]})}catch(e){if(e.name=='AbortError')return}}
+ const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+const backup=()=>JSON.stringify({app:'bodylog',versao:1,clientes:[...S.clientes.values()],avals:[...S.avals.values()],cfg:S.cfg},null,1);
+function csv(){const q=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&!/^-?[\d,.]+$/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};const D=v=>v==null?'':String(Math.round(v*100)/100).replace('.',',');const hd=['Cliente','Data','Tipo',...MET.map(m=>m[1]+' ('+m[2]+')'),...PER.map(p=>p[1]+' (cm)'),'Observações'];return'\ufeff'+[hd,...cls3().flatMap(c=>avs(c.id).map(a=>{const o=calc(a,c);return[c.nome,dt(a.data),TIPO[a.tipo]||TIPO.bio,...MET.map(m=>D(o[m[0]])),...PER.map(p=>D(num(a['p_'+p[0]]))),a.obs]}))].map(r=>r.map(q).join(';')).join('\r\n')}
+
+/* ---------- ações ---------- */
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-');
+const A={
+ met(b){metric=b.dataset.k;app.querySelectorAll('[data-act=met]').forEach(e=>e.setAttribute('aria-pressed',e==b));chart()},
+ print(){window.print()},
+ async copy(b){const a=S.avals.get(b.dataset.id);try{await navigator.clipboard.writeText(resumo(a,S.clientes.get(a.cliente)));toast('Texto copiado')}catch{toast('O navegador não deixou copiar.')}},
+ async img(b){const a=S.avals.get(b.dataset.id),c=S.clientes.get(a.cliente);b.disabled=true;try{await save(`avaliacao-${slug(c.nome)}-${a.data}.png`,await blobOf(await ficha(a,c),'image/png'),true)}catch{toast('A imagem não foi salva.')}b.disabled=false},
+ async pdf(b){const a=S.avals.get(b.dataset.id),c=S.clientes.get(a.cliente);b.disabled=true;try{await save(`avaliacao-${slug(c.nome)}-${a.data}.pdf`,await pdf(await ficha(a,c)),true)}catch{toast('O PDF não foi salvo.')}b.disabled=false},
+ async dela(b){const a=S.avals.get(b.dataset.id);if(!await ask('Excluir esta avaliação?',`A avaliação de ${dt(a.data)} sai do histórico.`,'Excluir'))return;if(await attempt(()=>del('avals',a.id))){location.hash='c-'+a.cliente;toast('Avaliação excluída',()=>attempt(()=>put('avals',a)).then(refresh))}},
+ async delc(b){const c=S.clientes.get(b.dataset.id),as=avs(c.id);if(!await ask(`Excluir ${c.nome}?`,`O cadastro e ${as.length} ${as.length==1?'avaliação serão excluídos':'avaliações serão excluídos'}.`,'Excluir'))return;if(await attempt(async()=>{for(const a of as)await del('avals',a.id);await del('clientes',c.id)})){location.hash='clientes';toast('Cliente excluído',()=>attempt(async()=>{await put('clientes',c);for(const a of as)await put('avals',a)}).then(refresh))}},
+ async dellogo(){const g={...S.cfg};delete g.logo;if(await attempt(()=>putCfg(g),'Logotipo removido')){draft=null;S.cfg=g;render()}},
+ bk(){save(`bodylog-backup-${today()}.json`,new Blob([backup()],{type:'application/json'})).catch(()=>toast('O backup não foi salvo.'))},
+ csv(){save(`bodylog-${today()}.csv`,new Blob([csv()],{type:'text/csv'})).catch(()=>toast('A planilha não foi salva.'))},
+ async cpbk(){try{await navigator.clipboard.writeText(backup());toast('Backup copiado')}catch{toast('O navegador não deixou copiar.')}},
+ async exemplo(b){b.disabled=true;const back=n=>{const d=new Date;d.setDate(d.getDate()-n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};const y=new Date().getFullYear()-35;
+  await attempt(async()=>{for(const[i,r]of[[98,[74.2,34.1,46.4,8,1452,41,28.5,46.8]],[66,[72.8,32.9,46.4,7,1446,39,28.1,47.6]],[35,[71.5,31.6,46.5,7,1441,38,27.6,48.5]],[4,[70.1,30.2,46.5,6,1436,36,27,49.4]]].entries()){const[d,v]=r;await put('avals',{id:'ex0a'+i,cliente:'ex0c',tipo:'bio',data:back(d),criado:i,altura:166,peso:v[0],gord:v[1],balanca:'tanita',mm:v[2],osso:2.4,agua:v[7],visc:v[3],tmb:v[4],idc:v[5],p_cintura:88-i*2,p_quadril:104-i,p_bracod:v[6]})}
+  await put('clientes',{id:'ex0c',nome:'Marina Exemplo',sexo:'F',nasc:y+'-03-14',altura:166,grupo:'Exemplo',objetivo:'Ganhar massa magra',criado:Date.now()})});location.hash='c-ex0c'},
+ async rmex(){if(await attempt(async()=>{for(const a of S.avals.values())if(a.cliente.startsWith('ex'))await del('avals',a.id);for(const k of S.clientes.keys())if(k.startsWith('ex'))await del('clientes',k)},'Exemplo removido'))render()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)A[b.dataset.act](b)});
+const range=(v,k,l,lo,hi,E)=>{if(!v[k])return null;const n=num(v[k]);if(Number.isNaN(n)||n<lo||n>hi){E.push([k,`${l}: use um valor entre ${lo} e ${hi}.`]);return null}return n};
+document.addEventListener('submit',async e=>{e.preventDefault();const fm=e.target,v=vals(fm),E=[],btn=fm.querySelector('[type=submit],.go');let job,to;
+ if(fm.id=='fcli'){if(!v.nome)E.push(['nome','Informe o nome.']);if(!v.sexo)E.push(['sexoF','Escolha o sexo biológico, usado nas fórmulas.']);if(!v.nasc||v.nasc>today()||v.nasc<'1900')E.push(['nasc','Informe uma data de nascimento válida.']);if(!v.altura)E.push(['altura','Informe a altura.']);const h=range(v,'altura','Altura (cm)',80,250,E),old=S.clientes.get(fm.dataset.id)||{},id=fm.dataset.id||uid();job=()=>put('clientes',{criado:Date.now(),...old,...v,altura:h,id});to='c-'+id}
+ if(fm.id=='faval'){const c=S.clientes.get(fm.dataset.c),old=S.avals.get(fm.dataset.id),id=fm.dataset.id||uid(),d=v.tipo=='dobras',o={id,cliente:c.id,tipo:v.tipo,data:v.data,criado:old?.criado||Date.now()};if(!v.data||v.data>today()||v.data<c.nasc)E.push(['data','Informe uma data válida, até hoje.']);if(!v.peso)E.push(['peso','Informe o peso.']);
+  const R=[['peso','Peso',15,350],['altura','Altura (cm)',80,250],...(d?SITES(v.prot,c.sexo).map(k=>['d_'+k,DOB[k],1,120]):[['gord','Gordura',2,75],['musc','Músculo',5,70],['mm','Massa muscular',5,150],['visc','Gordura visceral',0,60],['tmb','Metabolismo',400,5000],['idc','Idade corporal',5,120],['agua','Água',15,85],['osso','Massa óssea',.5,10]]),...PER.map(([k,l])=>['p_'+k,l,10,250])];
+  for(const[k,l,a,b]of R){const n=range(v,k,l,a,b,E);if(n!=null)o[k]=n}if(v.tipo=='bio')o.balanca=v.balanca;if(d){o.prot=v.prot;for(const k of SITES(v.prot,c.sexo))if(!v['d_'+k])E.push(['d_'+k,`Falta a dobra ${DOB[k].toLowerCase()}.`]);if(!E.length){const g=dobras(o,c.sexo,age(c.nasc,o.data))?.g;if(!(g>1&&g<70))E.push(['d_'+SITES(v.prot,c.sexo)[0],'As dobras dão um resultado fora do possível. Confira os valores.'])}}
+  if((o.gord||0)+(o.musc||0)>=100)E.push(['musc','Gordura e músculo somam 100% ou mais. Confira os valores.']);if(o.gord&&o.mm&&o.peso&&o.gord+o.mm/o.peso*100>100.5)E.push(['mm','Gordura e massa muscular somam mais que o peso. Confira os valores.']);else if(o.mm&&o.peso&&o.mm>=o.peso)E.push(['mm','A massa muscular não pode passar do peso.']);if(v.obs)o.obs=v.obs;job=()=>put('avals',o);to='a-'+id}
+ if(fm.id=='fanam'){const c=S.clientes.get(fm.dataset.id);job=()=>put('clientes',{...c,anamnese:{data:today(),respostas:[...fm.querySelectorAll('[data-q]')].filter(t=>t.value.trim()).map(t=>({q:t.dataset.q,r:t.value.trim()}))}});to='c-'+c.id}
+ if(fm.id=='fcfg'){const r=range({cret:v.cret||'30'},'cret','Prazo de reavaliação',1,365,E),fl=$('clogo').files[0];job=async()=>{const g={...S.cfg,nome:v.cnome,registro:v.creg,balanca:v.cbal,retorno:r,perguntas:v.cperg.split('\n').map(s=>s.trim()).filter(Boolean)};if(fl)g.logo=await mini(fl);await putCfg(g);S.cfg=g}}
+ $('erro').textContent=E[0]?.[1]||'';if(E.length){$(E[0][0])?.focus();return}btn.disabled=true;const ok=await attempt(job,'Salvo');btn.disabled=false;if(ok){draft=null;if(to)location.replace('#'+to);else render()}});
+async function mini(file){const u=URL.createObjectURL(file),im=new Image;im.src=u;await im.decode();const r=Math.min(1,320/im.width,160/im.height),k=document.createElement('canvas');k.width=Math.max(1,im.width*r);k.height=Math.max(1,im.height*r);k.getContext('2d').drawImage(im,0,0,k.width,k.height);URL.revokeObjectURL(u);return k.toDataURL('image/png')}
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='busca'){busca=t.value;lista()}const fm=t.closest('form');if(fm){draft={r:route(),v:[...fm.elements].filter(x=>x.id&&x.name).map(x=>[x.id,x.type=='radio'?x.checked:x.value])};live()}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id=='fgrupo'){grupo=t.value;lista()}if(t.id=='cmpa'||t.id=='cmpb'){cmp[t.id.slice(3)]=t.value;const y=scrollY;render();scrollTo(0,y);$(t.id)?.focus({preventScroll:true})}
+ if(t.id=='imp'&&t.files[0]){let d;const ID=/^[a-z0-9]{1,60}$/,DT=/^\d{4}-\d\d-\d\d$/;try{d=JSON.parse(await t.files[0].text());if(d.app!='bodylog'||!Array.isArray(d.clientes)||!Array.isArray(d.avals)||!d.clientes.every(c=>ID.test(c.id)&&typeof c.nome=='string'&&DT.test(c.nasc))||!d.avals.every(a=>ID.test(a.id)&&ID.test(a.cliente)&&DT.test(a.data)))throw 0}catch{t.value='';return toast('Este arquivo não é um backup do Body Log.')}t.value='';
+  if(!await ask('Importar backup?',`${d.clientes.length} clientes e ${d.avals.length} avaliações serão somados aos atuais. Registros iguais são substituídos pelos do arquivo.`,'Importar'))return;const tudo=[...d.clientes.map(c=>['clientes',c]),...d.avals.map(a=>['avals',a])],grava=async(k,o)=>{for(let n=0;;n++)try{return await put(k,o)}catch(e){if(n>5||!['resource_exhausted','unavailable'].includes(e?.code))throw e;await new Promise(r=>setTimeout(r,800*2**n+Math.random()*400))}};if(await attempt(async()=>{let i=0;for(const[k,o]of tudo){await grava(k,o);if(++i%10==0)status(`Importando ${i} de ${tudo.length}. Mantenha esta página aberta.`)}status('');if(d.cfg&&!S.cfg.nome){const g={...d.cfg};if(g.logo&&!/^data:image\/(png|jpeg|webp);base64,/.test(g.logo))delete g.logo;await putCfg(g)}},'Backup importado'))location.hash='clientes'}});
+window.claude?.hot?.snapshot?.(()=>({draft}));
+const start=d=>{if(d?.draft)draft=d.draft};window.claude?.hot?.ready?.(start);
+nav();boot().catch(()=>status('Não consegui abrir seus registros. Recarregue a página.'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>

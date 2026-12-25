@@ -1,0 +1,4 @@
+# dados de clientes nunca entram aqui
+*.csv
+importacao*.json
+*backup*.json
